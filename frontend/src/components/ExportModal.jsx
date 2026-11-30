@@ -6,7 +6,7 @@ import { calcSpineWidthMm } from './CoverConfig'
 
 const COLOR_PROFILES = [
   { id:'srgb',      label:'sRGB',          hint:'Standard web e consumer.' },
-  { id:'adobe_rgb', label:'Adobe RGB 1998', hint:'Gamut più ampio. Per laboratori professionali.' },
+  { id:'adobe_rgb', label:'Adobe RGB 1998', hint:'Wider color gamut for professional print labs.' },
   { id:'fogra39',   label:'FOGRA39',        hint:'ISO Coated v2 — standard europeo offset.' },
   { id:'fogra51',   label:'FOGRA51',        hint:'PSO Coated v3 — versione aggiornata.' },
   { id:'swop',      label:'SWOP',           hint:'US Web Coated — standard USA.' },

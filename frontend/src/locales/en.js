@@ -53,7 +53,7 @@ export default {
       ['4', 'Preview',        'Review and edit the photo arrangement page by page'],
       ['5', 'Export',         'Generate the PDF ready for the print shop'],
     ],
-    langTitle: 'Lingua / Language',
+    langTitle: 'Language',
     langLabel: 'Select language',
     apiKeySetPlaceholder: '(key already configured — leave unchanged to keep it)',
     sourceTitle:        '📂 Photo source',

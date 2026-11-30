@@ -62,7 +62,7 @@ async def require_auth(req: Request):
     header = req.headers.get("authorization", "")
     token  = header[7:].strip() if header.startswith("Bearer ") else req.cookies.get("pb_token", "")
     if not token or not secrets.compare_digest(token, _AUTH_TOKEN):
-        raise HTTPException(401, "Autenticazione richiesta")
+        raise HTTPException(401, "Please sign in")
 
 def rl_export(req: Request):
     if not _check_bucket(f"exp:{_ip(req)}", 4, 4/60):
@@ -215,7 +215,7 @@ async def auth_middleware(request: Request, call_next):
     token  = header[7:].strip() if header.startswith("Bearer ") else request.cookies.get("pb_token", "")
     if token and secrets.compare_digest(token, _AUTH_TOKEN):
         return await call_next(request)
-    return JSONResponse({"detail": "Autenticazione richiesta"}, status_code=401)
+    return JSONResponse({"detail": "Please sign in"}, status_code=401)
 
 # ── Auth endpoints (no auth required) ─────────────────────────────────────────
 @app.post("/api/auth/login")
@@ -225,7 +225,7 @@ async def login(request: Request):
     body = await request.json()
     password = body.get("password", "")
     if not password or not secrets.compare_digest(password, _AUTH_TOKEN):
-        raise HTTPException(401, "Password errata")
+        raise HTTPException(401, "Incorrect password")
     resp = JSONResponse({"ok": True, "token": _AUTH_TOKEN})
     resp.set_cookie("pb_token", _AUTH_TOKEN, httponly=True, samesite="strict", max_age=60*60*24*30)
     return resp
@@ -907,9 +907,9 @@ async def _fetch_photos(asset_ids: set, hires: bool = False) -> dict:
 async def export_book(req: ExportRequest, _rl: None = Depends(rl_export)):
     global _export_cancel
     _export_cancel = False
-    _export_progress.update({"pct": 0, "step": "Avvio…", "done": False, "error": ""})
+    _export_progress.update({"pct": 0, "step": "Starting…", "done": False, "error": ""})
     try:
-        _set_progress(2, "Caricamento album da Immich…")
+        _set_progress(2, "Loading album…")
         _check_cancel()
         try:
             album = await ic.get_album_detail(req.album_id)
@@ -988,7 +988,7 @@ async def export_book(req: ExportRequest, _rl: None = Depends(rl_export)):
                 logger.exception("SVG export failed")
                 _export_progress.update({"pct": 0, "done": True, "error": str(e)})
                 raise HTTPException(500, f"SVG error: {e}")
-            _export_progress.update({"pct": 100, "step": "Completato", "done": True, "error": ""})
+            _export_progress.update({"pct": 100, "step": "Complete", "done": True, "error": ""})
             return Response(
                 zip_bytes, media_type="application/zip",
                 headers={"Content-Disposition": attachment_header(album_slug + '_svg.zip')}
@@ -1051,7 +1051,7 @@ async def export_book(req: ExportRequest, _rl: None = Depends(rl_export)):
             _export_progress.update({"pct": 0, "done": True, "error": str(e)})
             raise HTTPException(500, f"PDF error: {e}")
 
-        _export_progress.update({"pct": 100, "step": "Completato", "done": True, "error": ""})
+        _export_progress.update({"pct": 100, "step": "Complete", "done": True, "error": ""})
 
         # export_cover_separate: pdf_bytes is a (body_bytes, cover_bytes) tuple
         if isinstance(pdf_bytes, tuple):

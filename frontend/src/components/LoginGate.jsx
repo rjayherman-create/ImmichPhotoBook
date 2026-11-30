@@ -10,6 +10,7 @@ export default function LoginGate({ children }) {
   const [status, setStatus] = useState('checking') // checking | ok | login
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
+  const [showPassword, setShowPassword] = useState(false)
   const [loading, setLoading] = useState(false)
 
   useEffect(() => {
@@ -33,12 +34,12 @@ export default function LoginGate({ children }) {
     if (!password.trim()) return
     setLoading(true); setError('')
     try {
-      const r = await axios.post('/api/auth/login', { password })
+      const r = await axios.post('/api/auth/login', { password: password.trim() })
       // Store token for axios to use on subsequent requests
       axios.defaults.headers.common['Authorization'] = `Bearer ${r.data.token}`
       setStatus('ok')
     } catch (err) {
-      setError(err.response?.data?.detail || 'Errore di connessione')
+      setError(err.response?.status === 401 ? 'Incorrect password. Use the access password supplied during setup.' : 'Could not connect. Please try again.')
     } finally {
       setLoading(false)
     }
@@ -63,29 +64,31 @@ export default function LoginGate({ children }) {
     <div style={{ position:'fixed', inset:0, background:'#0c0d10',
       display:'flex', alignItems:'center', justifyContent:'center',
       fontFamily:"'Sora','Segoe UI',sans-serif" }}>
-      <div style={{ width:340, background:'#13141a', border:'1px solid #252830',
+      <div style={{ width:'min(420px, calc(100vw - 32px))', background:'#13141a', border:'1px solid #252830',
         borderRadius:12, padding:40, boxShadow:'0 32px 80px rgba(0,0,0,0.7)' }}>
         {/* Logo */}
         <div style={{ textAlign:'center', marginBottom:32 }}>
           <div style={{ fontSize:36, marginBottom:8 }}>📖</div>
           <h1 style={{ fontSize:20, fontWeight:700, color:'#d4aa5a',
             letterSpacing:'-0.02em', margin:0 }}>PhotoBook Studio</h1>
-          <p style={{ fontSize:12, color:'#5a5650', marginTop:4 }}>Accesso protetto</p>
+          <p style={{ fontSize:12, color:'#a8a49c', marginTop:4 }}>Private family album access</p>
         </div>
 
         <form onSubmit={handleLogin}>
           <div style={{ marginBottom:16 }}>
-            <label style={{ display:'block', fontSize:11, color:'#a8a49c',
+            <label htmlFor="album-password" style={{ display:'block', fontSize:11, color:'#a8a49c',
               marginBottom:6, fontFamily:"'JetBrains Mono',monospace",
               textTransform:'uppercase', letterSpacing:'0.08em' }}>
               Password
             </label>
             <input
-              type="password"
+              id="album-password"
+              autoComplete="current-password"
+              type={showPassword ? "text" : "password"}
               value={password}
               onChange={e => setPassword(e.target.value)}
               autoFocus
-              placeholder="Inserisci la password di accesso"
+              placeholder="Enter your album access password"
               style={{ width:'100%', padding:'10px 14px', fontSize:13,
                 background:'#1a1c24', border:`1px solid ${error ? '#e05050' : '#252830'}`,
                 borderRadius:7, color:'#e8e5de', outline:'none',
@@ -93,6 +96,8 @@ export default function LoginGate({ children }) {
               onFocus={e => { if (!error) e.target.style.borderColor = '#d4aa5a' }}
               onBlur={e => { if (!error) e.target.style.borderColor = '#252830' }}
             />
+            <button type="button" onClick={() => setShowPassword(p => !p)} style={{background:'none',border:0,color:'#d4aa5a',padding:'10px 0',cursor:'pointer'}}>{showPassword ? 'Hide password' : 'Show password'}</button>
+            <p style={{fontSize:12,color:'#a8a49c'}}>No account registration is needed. Use the access password provided when this private album app was set up.</p>
             {error && (
               <p style={{ fontSize:11, color:'#e05050', marginTop:6, margin:'6px 0 0' }}>
                 ⚠ {error}
@@ -108,7 +113,7 @@ export default function LoginGate({ children }) {
               color: loading || !password.trim() ? '#5a5650' : '#0a0a0c',
               border:'none', borderRadius:7, cursor: loading ? 'wait' : 'pointer',
               transition:'background 0.15s, color 0.15s' }}>
-            {loading ? 'Accesso in corso…' : 'Accedi'}
+            {loading ? 'Signing in…' : 'Sign in'}
           </button>
         </form>
       </div>

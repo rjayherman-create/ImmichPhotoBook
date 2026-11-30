@@ -2,7 +2,7 @@
  * PageTypeEditor
  *
  * Mostra le pagine tipo come miniature. Ogni miniatura ha ✏ (modifica) e ✕ (elimina).
- * "Nuovo layout" apre SlotEditorModal.
+ * "New layout" apre SlotEditorModal.
  *
  * SlotEditorModal:
  *   - Canvas SVG con handle PER SLOT (4 bordi indipendenti per slot)
@@ -448,7 +448,7 @@ function SlotEditorModal({ initSlots, initLabel, initPtOrientation='portrait', l
             </div>
 
             <div className="form-group">
-              <label className="form-label">Formato pagina</label>
+              <label className="form-label">Format pagina</label>
               <select className="form-select" value={ptOri} onChange={e=>setPtOri(e.target.value)}>
                 <option value="portrait">▯ Verticale</option>
                 <option value="landscape">▭ Orizzontale</option>
@@ -653,10 +653,10 @@ function SlotEditorModal({ initSlots, initLabel, initPtOrientation='portrait', l
             {slots.length} slot · {label || '(senza nome)'}
           </p>
           <div style={{ display:'flex', gap:10 }}>
-            <button className="btn" onClick={onCancel}>Annulla</button>
+            <button className="btn" onClick={onCancel}>Cancel</button>
             <button className="btn btn-primary"
               onClick={()=>onSave(label.trim()||autoNameSlots(slots, ptOri), slots.map(s=>({...s})), ptOri)}>
-              ✓ Salva layout
+              ✓ Save layout
             </button>
           </div>
         </div>
@@ -778,14 +778,14 @@ export default function PageTypeEditor({ pageTypes: initPTs, onChange, orientati
             </>)
           })()}
         </p>
-        <button className="btn btn-primary btn-sm" onClick={openNew}>+ Nuovo layout</button>
+        <button className="btn btn-primary btn-sm" onClick={openNew}>+ New layout</button>
       </div>
 
       {/* Filter bar */}
       <div style={{ display:'flex', flexWrap:'wrap', gap:6, marginBottom:12,
         padding:'8px 10px', background:'var(--bg2)', borderRadius:7,
         border:'1px solid var(--border)' }}>
-        <span style={{fontSize:10,color:'var(--text3)',alignSelf:'center',marginRight:2}}>Formato:</span>
+        <span style={{fontSize:10,color:'var(--text3)',alignSelf:'center',marginRight:2}}>Format:</span>
         {[['all','Tutti'],['portrait','▯ Verticale'],['landscape','▭ Orizzontale']].map(([v,l])=>(
           <button key={v} style={chipStyle(filterOrientation===v)} onClick={()=>setFilterOrientation(v)}>{l}</button>
         ))}
@@ -807,8 +807,8 @@ export default function PageTypeEditor({ pageTypes: initPTs, onChange, orientati
       {visible.length === 0 ? (
         <div style={{ textAlign:'center', padding:'32px 0', color:'var(--text3)', fontSize:13,
           border:'2px dashed var(--border)', borderRadius:8, lineHeight:1.9 }}>
-          {pts.length === 0 ? <>Nessun layout.<br/><span style={{fontSize:12}}>Clicca <strong>+ Nuovo layout</strong>.</span></>
-            : 'Nessun layout corrisponde ai filtri.'}
+          {pts.length === 0 ? <>No layouts yet.<br/><span style={{fontSize:12}}>Click <strong>+ New layout</strong>.</span></>
+            : 'No layouts match your filters.'}
         </div>
       ) : (
         <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fill, minmax(128px, 1fr))', gap:10 }}>

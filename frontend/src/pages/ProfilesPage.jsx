@@ -29,7 +29,7 @@ const TILE_STYLES = [
   { id:'osm',                 label:'OpenStreetMap',       desc:'Classico OSM — gratuito',         provider:'free' },
   { id:'carto_light',         label:'CartoDB Light',       desc:'Pulito chiaro — gratuito',        provider:'free' },
   { id:'carto_dark',          label:'CartoDB Dark',        desc:'Scuro moderno — gratuito',        provider:'free' },
-  { id:'minimal',             label:'Minimale (PIL)',       desc:'Nessun tile, solo grafica vettoriale', provider:'free' },
+  { id:'minimal',             label:'Minimal (PIL)',       desc:'Vector graphics without map tiles', provider:'free' },
 ]
 
 const DEFAULT_MAP_STYLE = {
@@ -697,7 +697,7 @@ export default function ProfilesPage() {
                       </div>
                     </div>
 
-                    {/* Abbondanza */}
+                    {/* Bleed */}
                     <div style={{display:'flex',flexDirection:'column',gap:5,
                       paddingRight:20,marginRight:20,borderRight:'1px solid var(--border)'}}>
                       <label style={{fontSize:10,color:'var(--text3)'}}>{p.bleedSubLabel}</label>
@@ -714,7 +714,7 @@ export default function ProfilesPage() {
                       </div>
                     </div>
 
-                    {/* Crocini di stampa */}
+                    {/* Crop marks di stampa */}
                     <div style={{display:'flex',flexDirection:'column',gap:5}}>
                       <label style={{fontSize:10,color:'var(--text3)'}}>{p.cropMarksSubLabel}</label>
                       <label className="checkbox-label" style={{fontSize:11}}>

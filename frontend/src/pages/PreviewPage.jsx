@@ -154,7 +154,7 @@ export default function PreviewPage({ devTools = false }) {
       const lo = liveLayoutRef.current
       if (!lo) return
       const pid  = sessionStorage.getItem('photobook_project_id')
-      const pname = sessionStorage.getItem('photobook_project_name') || `Bozza — ${lo.album?.albumName || 'progetto'}`
+      const pname = sessionStorage.getItem('photobook_project_name') || `Draft — ${lo.album?.albumName || 'album'}`
       const payload = {
         name: pname,
         album: lo.album,
@@ -417,7 +417,7 @@ export default function PreviewPage({ devTools = false }) {
 
   const doAddMap = useCallback(async(pageIdx, slotIdx, nPages) => {
     const allLocations = layout?.locations || []
-    if (!allLocations.length) { alert('Nessun dato GPS disponibile per questo album'); return }
+    if (!allLocations.length) { alert('No GPS data available for this album'); return }
     const locations = (nPages === 'all' || isNaN(parseInt(nPages)))
       ? allLocations
       : allLocations.slice(0, Math.max(1, Math.min(parseInt(nPages) * 5, allLocations.length)))
@@ -432,7 +432,7 @@ export default function PreviewPage({ devTools = false }) {
         return persist({...prev, pages})
       })
       setHasChanges(true)
-    } catch(e) { alert('Errore generazione mappa: ' + e.message) }
+    } catch(e) { alert('Could not generate map: ' + e.message) }
     setMapPickerSlot(null)
   },[layout])
 
@@ -535,7 +535,7 @@ export default function PreviewPage({ devTools = false }) {
   // ── 1. Consolida fino alla pagina corrente, ricalcola il resto ──────────────
   //    - Blocca pagine 0..currentPage (inclusa)
   //    - Copertine e divisori DOPO currentPage restano intatti (posizione preservata)
-  //    - Pagine fotografiche successive vengono ricostruite con le opzioni originali
+  //    - Pages fotografiche successive vengono ricostruite con le opzioni originali
   //    - Reinserisce foto tolte dall'utente (non quelle rimosse definitivamente o
   //      escluse dall'algoritmo per qualità/duplicati)
   const recalcFromNext=async()=>{
@@ -663,7 +663,7 @@ export default function PreviewPage({ devTools = false }) {
     finally{setRecalculating(false)}
   }
 
-  // ── Salva layout custom nel profilo ─────────────────────────────────────────
+  // ── Save layout custom nel profilo ─────────────────────────────────────────
   const saveCustomLayout = async (slots) => {
     if (!layout?.profile) return
     const ori = layout.profile.orientation || 'portrait'
@@ -682,7 +682,7 @@ export default function PreviewPage({ devTools = false }) {
       setLayout(prev => persist({ ...prev, profile: updatedProfile }))
       showToast(`Layout "${newPT.label}" salvato nel profilo`, 'success')
     } catch {
-      showToast('Errore salvataggio layout', 'error')
+      showToast('Could not save layout', 'error')
     }
   }
 
@@ -987,7 +987,7 @@ export default function PreviewPage({ devTools = false }) {
                 <label style={{display:'flex',gap:5,alignItems:'center',fontSize:12,cursor:'pointer',color:'var(--text)'}}>
                   <input type="checkbox" checked={profileApply.formato}
                     onChange={e=>setProfileApply(p=>({...p,formato:e.target.checked}))}/>
-                  Formato pagina
+                  Format pagina
                 </label>
               )}
               <button className="btn btn-sm btn-primary" style={{fontSize:11,padding:'3px 12px'}}
@@ -1276,9 +1276,9 @@ export default function PreviewPage({ devTools = false }) {
           <div style={{background:'var(--bg2)',border:'1px solid var(--border)',borderRadius:10,
             padding:24,minWidth:300,maxWidth:400,boxShadow:'0 8px 40px rgba(0,0,0,0.5)'}}
             onClick={e=>e.stopPropagation()}>
-            <h3 style={{margin:'0 0 16px',fontSize:15}}>🗺 Inserisci mappa GPS</h3>
+            <h3 style={{margin:'0 0 16px',fontSize:15}}>🗺 Insert GPS map</h3>
             <label style={{fontSize:12,color:'var(--text2)',display:'block',marginBottom:10}}>
-              Pagine da coprire
+              Pages da coprire
             </label>
             <div style={{display:'flex',flexDirection:'column',gap:8,marginBottom:16}}>
               <label style={{display:'flex',alignItems:'center',gap:8,fontSize:13,cursor:'pointer'}}>
@@ -1300,10 +1300,10 @@ export default function PreviewPage({ devTools = false }) {
               </label>
             </div>
             <div style={{display:'flex',gap:8,justifyContent:'flex-end'}}>
-              <button className="btn" onClick={()=>setMapPickerSlot(null)}>Annulla</button>
+              <button className="btn" onClick={()=>setMapPickerSlot(null)}>Cancel</button>
               <button className="btn btn-primary"
                 onClick={()=>doAddMap(mapPickerSlot.pageIdx,mapPickerSlot.slotIdx,mapNPages)}>
-                Inserisci mappa
+                Insert map
               </button>
             </div>
           </div>

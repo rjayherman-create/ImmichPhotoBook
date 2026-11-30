@@ -68,19 +68,19 @@ export default function ExportPanel({ layout, onExport, exporting }) {
             const base2 = p.margin_mm || 5
             const mTop    = p.margin_top    ?? base2
             const mBot    = p.margin_bottom ?? base2
-            const mEst    = p.margin_left   ?? base2   // ← Esterno
-            const mInt    = p.margin_right  ?? base2   // Interno →
+            const mEst    = p.margin_left   ?? base2   // ← Outer
+            const mInt    = p.margin_right  ?? base2   // Inner →
             const rows = [
-              ['📐 Formato', tp.exportFormat(p.page_size, p.orientation==='landscape'?tp.exportLandscape:tp.exportPortrait)],
-              ['📐 Orientamento', p.orientation==='landscape' ? tp.exportLandscape : tp.exportPortrait],
-              ['↑ Alto', `${mTop}mm`],
-              ['↓ Basso', `${mBot}mm`],
-              ['← Esterno', `${mEst}mm`],
-              ['→ Interno', `${mInt}mm`],
-              ['↔ Spazio foto', `${p.gap_mm ?? 3}mm`],
-              p.bleed ? ['✂ Abbondanza', `${p.bleed_mm}mm`] : null,
-              p.crop_marks ? ['✂ Crocini', 'Sì'] : null,
-              ['📄 Pagine', `${(layout?.pages?.length||0)+1}`],
+              ['📐 Format', tp.exportFormat(p.page_size, p.orientation==='landscape'?tp.exportLandscape:tp.exportPortrait)],
+              ['📐 Orientation', p.orientation==='landscape' ? tp.exportLandscape : tp.exportPortrait],
+              ['↑ Top', `${mTop}mm`],
+              ['↓ Bottom', `${mBot}mm`],
+              ['← Outer', `${mEst}mm`],
+              ['→ Inner', `${mInt}mm`],
+              ['↔ Photo spacing', `${p.gap_mm ?? 3}mm`],
+              p.bleed ? ['✂ Bleed', `${p.bleed_mm}mm`] : null,
+              p.crop_marks ? ['✂ Crop marks', 'Yes'] : null,
+              ['📄 Pages', `${(layout?.pages?.length||0)+1}`],
             ].filter(Boolean)
             return rows.map(([k,v]) => (
               <div key={k} style={{ fontSize:11, fontFamily:'var(--font-mono)', color:'var(--text2)',
@@ -109,7 +109,7 @@ export default function ExportPanel({ layout, onExport, exporting }) {
           </div>
           {quality === 'hires' && (
             <p style={{ fontSize:9, color:'var(--text3)', marginBottom:8, textAlign:'center' }}>
-              ⏳ L'esportazione hi-res può richiedere qualche minuto
+              ⏳ Full-resolution export may take a few minutes
             </p>
           )}
 

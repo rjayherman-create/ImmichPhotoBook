@@ -70,20 +70,20 @@ function CandidateRow({ cand, expanded, onToggle }) {
         <div style={{padding:'4px 10px 12px',borderTop:`1px solid ${C.border}`}}>
           <div style={{marginTop:8}}>
             <ScoreBar score={b.orient_score||0} max={20000}
-              label={`Orientamento ×${b.orient_violations||0}`} danger={9999} warn={1}/>
+              label={`Orientation ×${b.orient_violations||0}`} danger={9999} warn={1}/>
             <ScoreBar score={b.cap_score||0} max={10000}
               label={`Slot T vuoti ×${b.cap_unfilled||0}`} danger={4999} warn={1}/>
             <ScoreBar score={b.empty_score||0} max={2000}
               label={`Slot vuoti ×${b.empty_slots||0}`} danger={800} warn={200}/>
             <ScoreBar score={b.density_score||0} max={200}
-              label={`Densità diff=${b.slot_diff||0}`} danger={100} warn={40}/>
+              label={`Density difference=${b.slot_diff||0}`} danger={100} warn={40}/>
             <ScoreBar score={b.face_penalty||0} max={800}
               label="Volto tagliato" danger={300} warn={100}/>
             <ScoreBar score={b.usage_score||0} max={80}
               label={`Utilizzo ×${b.usage||0}`} danger={50} warn={16}/>
           </div>
           {b.unused_bonus    && <div style={{fontSize:10,color:C.green,fontFamily:C.mono,marginTop:4}}>↳ Bonus nuovo layout: −30 pt</div>}
-          {b.rhythm_penalty  && <div style={{fontSize:10,color:C.gold,fontFamily:C.mono,marginTop:2}}>↳ Penalità ritmo: +4 pt</div>}
+          {b.rhythm_penalty  && <div style={{fontSize:10,color:C.gold,fontFamily:C.mono,marginTop:2}}>↳ Rhythm penalty: +4 pt</div>}
           <div style={{fontSize:9,color:C.text3,fontFamily:C.mono,marginTop:6}}>
             {`slot_foto:${b.n_photo_slots??'?'}  slot_T:${b.n_caption_slots??'?'}  target_densità:${b.slot_target??'?'}`}
           </div>
@@ -181,7 +181,7 @@ function SlotCard({ slot }) {
       {slot.text
         ? <div style={{fontSize:11,color:C.text2,lineHeight:1.5,fontStyle:'italic',
             borderLeft:`2px solid ${C.blue}55`,paddingLeft:8}}>"{slot.text}"</div>
-        : <div style={{fontSize:10,color:C.text3,fontFamily:C.mono}}>Nessuna descrizione disponibile</div>
+        : <div style={{fontSize:10,color:C.text3,fontFamily:C.mono}}>No description available</div>
       }
     </div>
   )
@@ -272,7 +272,7 @@ function SlotCard({ slot }) {
           <ScoreBar
             score={Math.round((1 - slot.quality_score) * 100)}
             max={100}
-            label={`Qualità: ${slot.quality_score}`}
+            label={`Quality: ${slot.quality_score}`}
             warn={35} danger={65}/>
         </div>
       )}
@@ -900,7 +900,7 @@ export default function LogViewer({ pageLogs, excludedPhotos=[], currentPage, on
                 <div>
                   <div style={{fontSize:24,marginBottom:10}}>⊘</div>
                   <div style={{fontSize:11,color:C.text3,fontFamily:C.mono}}>
-                    {stats.nQual>0&&<div style={{marginBottom:4}}>🎚 {stats.nQual} per qualità insufficiente</div>}
+                    {stats.nQual>0&&<div style={{marginBottom:4}}>🎚 {stats.nQual} excluded for low quality</div>}
                     {stats.nVisual>0&&<div style={{marginBottom:4}}>👁 {stats.nVisual} duplicati visivi (dHash)</div>}
                     {(stats.nDup-stats.nVisual)>0&&<div>🔁 {stats.nDup-stats.nVisual} burst shot duplicati</div>}
                     {stats.nExcl===0&&<div>{tl.noExcluded}</div>}

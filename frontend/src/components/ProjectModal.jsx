@@ -29,12 +29,12 @@ function ProjectRow({ project, fmt, onLoad, onDelete, selected }) {
           {project.profile_name ? ` · ${project.profile_name}` : ''}
         </p>
         <p style={{ fontSize:10, color:'var(--text3)', fontFamily:'var(--font-mono)', marginTop:2 }}>
-          {project.saved_at ? `Salvato: ${fmt(project.saved_at)}` : ''}
+          {project.saved_at ? `Saved: ${fmt(project.saved_at)}` : ''}
         </p>
       </div>
       <button
         onClick={e => onDelete(project.id, project.name, e)}
-        title="Elimina progetto"
+        title="Delete album"
         style={{ background:'none', border:'1px solid var(--border)',
           color:'var(--text3)', borderRadius:5, padding:'4px 8px',
           cursor:'pointer', fontSize:12, flexShrink:0 }}>
@@ -158,7 +158,7 @@ export default function ProjectModal({ mode, layout, photoTransforms, currentPag
 
   const handleDelete = async (pid, name, e) => {
     e.stopPropagation()
-    if (!window.confirm(`Eliminare il progetto "${name}"?`)) return
+    if (!window.confirm(`Delete this album "${name}"?`)) return
     await axios.delete(`/api/projects/${pid}`)
     setProjects(p => p.filter(x => x.id !== pid))
   }
@@ -187,12 +187,12 @@ export default function ProjectModal({ mode, layout, photoTransforms, currentPag
           background:'var(--bg3)', flexShrink:0 }}>
           <div>
             <h3 style={{ fontFamily:'var(--font-display)', fontWeight:300, fontSize:20, marginBottom:2 }}>
-              {mode === 'save' ? '💾 Salva progetto' : '📂 Apri progetto'}
+              {mode === 'save' ? '💾 Save album' : '📂 Open album'}
             </h3>
             <p style={{ fontSize:11, color:'var(--text3)', fontFamily:'var(--font-mono)' }}>
               {mode === 'save'
-                ? 'Salva il layout corrente per riprendere in un altro momento'
-                : 'Seleziona un progetto salvato per caricarlo'}
+                ? 'Save your current layout to continue later'
+                : 'Choose a saved album to open'}
             </p>
           </div>
           <button onClick={onClose} style={{ background:'none', border:'none',
@@ -204,41 +204,41 @@ export default function ProjectModal({ mode, layout, photoTransforms, currentPag
 
           {mode === 'save' && (
             <div>
-              <label className="form-label">Nome del progetto</label>
+              <label className="form-label">Album name</label>
               <input ref={nameRef} className="form-input" value={projectName}
                 onChange={e => setProjectName(e.target.value)}
                 onKeyDown={e => e.key === 'Enter' && handleSave()}
-                placeholder="es. Vacanze estate 2024"/>
+                placeholder="e.g. Sarah and David Wedding"/>
               <p className="text-xs text-muted" style={{ marginTop:6 }}>
                 {savedId
-                  ? `Premi "Aggiorna" per sovrascrivere, oppure "Salva come nuovo" per una copia`
-                  : 'Verrà creato un nuovo progetto'}
+                  ? `Choose Update to save changes, or Save as new to make a copy`
+                  : 'A new saved album will be created'}
               </p>
 
               <div style={{ display:'flex', gap:10, marginTop:20 }}>
                 {savedId && (
                   <button className="btn btn-primary" style={{ flex:1, justifyContent:'center' }}
                     onClick={handleSave} disabled={saving || !projectName.trim()}>
-                    {saving ? <><span className="spinner" style={{width:13,height:13}}/> Salvataggio…</> : '💾 Aggiorna'}
+                    {saving ? <><span className="spinner" style={{width:13,height:13}}/> Saving…</> : '💾 Update'}
                   </button>
                 )}
                 <button className={`btn ${savedId ? '' : 'btn-primary'}`}
                   style={{ flex:1, justifyContent:'center' }}
                   onClick={savedId ? handleSaveNew : handleSave}
                   disabled={saving || !projectName.trim()}>
-                  {saving ? <><span className="spinner" style={{width:13,height:13}}/> Salvataggio…</>
-                    : savedId ? tp.projectSaveNewBtn : '💾 Salva'}
+                  {saving ? <><span className="spinner" style={{width:13,height:13}}/> Saving…</>
+                    : savedId ? tp.projectSaveNewBtn : '💾 Save'}
                 </button>
               </div>
 
               <hr className="divider"/>
               <p className="text-xs text-muted mb-4">
-                Sovrascivi un progetto esistente — <em>clicca per selezionare</em>
+                Overwrite an existing album — <em>click to select</em>
               </p>
               {loading && <div style={{ textAlign:'center', padding:16 }}><span className="spinner"/></div>}
               {!loading && projects.length === 0 && (
                 <p className="text-sm text-muted" style={{ textAlign:'center', padding:16 }}>
-                  Nessun progetto salvato
+                  No saved albums yet
                 </p>
               )}
               {!loading && projects.map(p => (
@@ -248,7 +248,7 @@ export default function ProjectModal({ mode, layout, photoTransforms, currentPag
               ))}
               {!loading && projects.length === 0 && (
                 <button className="btn btn-sm" onClick={loadList} style={{ marginTop:8 }}>
-                  Aggiorna lista
+                  Update lista
                 </button>
               )}
             </div>
@@ -260,8 +260,8 @@ export default function ProjectModal({ mode, layout, photoTransforms, currentPag
               {!loading && projects.length === 0 && (
                 <div className="empty-state" style={{ padding:'40px 0' }}>
                   <div className="icon" style={{ fontSize:36 }}>📭</div>
-                  <h3 style={{ fontSize:18 }}>Nessun progetto salvato</h3>
-                  <p>Usa "Salva progetto" dall'anteprima per conservare il tuo lavoro</p>
+                  <h3 style={{ fontSize:18 }}>No saved albums yet</h3>
+                  <p>Use Save album in the editor to keep your work</p>
                 </div>
               )}
               {!loading && projects.map(p => (

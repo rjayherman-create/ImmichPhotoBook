@@ -710,18 +710,18 @@ export default function EditablePage({ page, pageIdx, profile, allPageTypes,
 
                           {/* Ω Simboli */}
                           <button onMouseDown={e=>{e.preventDefault();setShowSymbols(p=>!p);setCaptionToolbarMore(false)}}
-                            style={TB(showSymbols,{width:28,height:26,borderRadius:5,fontSize:14})} title="Inserisci simbolo">Ω</button>
+                            style={TB(showSymbols,{width:28,height:26,borderRadius:5,fontSize:14})} title="Insert symbol">Ω</button>
 
                           {/* ⋯ More */}
                           <button onMouseDown={e=>{e.preventDefault();setCaptionToolbarMore(p=>!p);setShowSymbols(false)}}
-                            style={TB(captionToolbarMore,{width:28,height:26,borderRadius:5,fontSize:16})} title="Più opzioni">⋯</button>
+                            style={TB(captionToolbarMore,{width:28,height:26,borderRadius:5,fontSize:16})} title="More options">⋯</button>
 
                           {/* Push right */}
                           <div style={{marginLeft:'auto',display:'flex',gap:5,flexShrink:0,alignItems:'center'}}>
                             {/* Immich sync toggle */}
                             <button
                               onMouseDown={e=>{e.preventDefault();if(item.for_asset_id) setSyncToImmich(p=>!p)}}
-                              title={item.for_asset_id ? (syncToImmich?'Sincronizzazione Immich attiva':'Sincronizzazione Immich disattivata') : 'Nessuna foto abbinata'}
+                              title={item.for_asset_id ? (syncToImmich?'Sincronizzazione Immich attiva':'Sincronizzazione Immich disattivata') : 'None foto abbinata'}
                               style={TB(syncToImmich&&!!item.for_asset_id,{padding:'0 8px',width:'auto',height:26,fontSize:9,
                                 whiteSpace:'nowrap',borderRadius:5,
                                 opacity:item.for_asset_id?1:0.35,cursor:item.for_asset_id?'pointer':'default'})}>

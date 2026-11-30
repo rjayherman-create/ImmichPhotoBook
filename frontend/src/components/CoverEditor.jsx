@@ -100,7 +100,7 @@ function PhotoPickerModal({ assets, current, onSelect, onClose }) {
         {/* Header */}
         <div style={{ padding:'14px 18px 10px', borderBottom:'1px solid var(--border)',
           display:'flex', justifyContent:'space-between', alignItems:'center', flexShrink:0 }}>
-          <h3 style={{ fontFamily:'var(--font-display)', fontWeight:300, fontSize:17 }}>Scegli foto</h3>
+          <h3 style={{ fontFamily:'var(--font-display)', fontWeight:300, fontSize:17 }}>Choose photo</h3>
           <button onClick={onClose} style={{ background:'none', border:'none', fontSize:18,
             color:'var(--text3)', cursor:'pointer' }}>✕</button>
         </div>
@@ -116,7 +116,7 @@ function PhotoPickerModal({ assets, current, onSelect, onClose }) {
             style={{ padding:'6px 14px', fontSize:11, border:'1px solid var(--border)',
               borderRadius:6, cursor:'pointer', background: !current ? 'var(--gold-dim)' : 'var(--bg3)',
               color: !current ? 'var(--gold)' : 'var(--text3)' }}>
-            ✕ Nessuna foto (usa tinta unita / mappa)
+            ✕ No photo (use solid color / map)
           </button>
         </div>
         {/* Grid */}
@@ -140,7 +140,7 @@ function PhotoPickerModal({ assets, current, onSelect, onClose }) {
           </div>
           {filtered.length === 0 && (
             <p style={{ textAlign:'center', color:'var(--text3)', padding:24, fontSize:12 }}>
-              {search ? 'Nessun risultato' : 'Nessuna foto disponibile'}
+              {search ? 'No results' : 'No photos available'}
             </p>
           )}
         </div>
@@ -333,7 +333,7 @@ export default function CoverStyleEditor({
             </div>
           ) : (
             <button className="btn btn-sm w-full" style={{ marginTop:6, fontSize:10 }}
-              onClick={() => setShowSave(true)}>+ Salva stile</button>
+              onClick={() => setShowSave(true)}>+ Save stile</button>
           )}
         </div>
       </div>
@@ -373,13 +373,13 @@ export default function CoverStyleEditor({
                 <div style={{ display:'flex', flexDirection:'column', gap:4 }}>
                   <button className="btn btn-sm" onClick={() => setPickerTarget('bg')}
                     style={{ fontSize:10 }}>
-                    {s.bg_photo ? '🖼 Cambia foto' : '🖼 Scegli foto…'}
+                    {s.bg_photo ? '🖼 Change photo' : '🖼 Choose photo…'}
                   </button>
                   {s.bg_photo && (
                     <>
                       <div style={{ display:'flex', alignItems:'center', gap:6 }}>
                         <span style={{ fontSize:10, color:'var(--text3)', minWidth:60 }}>
-                          Opacità {Math.round((s.bg_photo_opacity??1)*100)}%
+                          Opacity {Math.round((s.bg_photo_opacity??1)*100)}%
                         </span>
                         <input type="range" min={0.1} max={1} step={0.05}
                           value={s.bg_photo_opacity??1}
@@ -392,7 +392,7 @@ export default function CoverStyleEditor({
               </div>
             )}
             {s.bg_type === 'map' && !mapUrl && (
-              <p style={{ fontSize:10, color:'#e89a3a' }}>⚠ Nessuna mappa GPS disponibile per questo album</p>
+              <p style={{ fontSize:10, color:'#e89a3a' }}>⚠ No GPS map available for this album</p>
             )}
           </div>
         </div>
@@ -445,7 +445,7 @@ export default function CoverStyleEditor({
             </div>
             {/* Info checkboxes */}
             <div style={{ display:'flex', gap:10 }}>
-              {[['show_year','Anno'],['show_count','N° foto']].map(([k,lbl]) => (
+              {[['show_year','Year'],['show_count','Photo count']].map(([k,lbl]) => (
                 <label key={k} style={{ display:'flex', gap:5, alignItems:'center',
                   cursor:'pointer', fontSize:11 }}>
                   <input type="checkbox" checked={!!s[k]} onChange={e => set(k, e.target.checked)}
@@ -492,19 +492,19 @@ export default function CoverStyleEditor({
                     )}
                     <button className="btn btn-sm" onClick={() => setPickerTarget('inset')}
                       style={{ fontSize:10 }}>
-                      {ins.photo ? 'Cambia' : '🖼 Scegli foto…'}
+                      {ins.photo ? 'Change' : '🖼 Choose photo…'}
                     </button>
                   </div>
                 )}
                 {ins.type === 'map' && !mapUrl && (
-                  <p style={{ fontSize:9, color:'#e89a3a', marginTop:4 }}>⚠ Nessuna mappa GPS</p>
+                  <p style={{ fontSize:9, color:'#e89a3a', marginTop:4 }}>⚠ No GPS map</p>
                 )}
               </div>
               {/* Position */}
               <div style={{ display:'flex', flexDirection:'column', gap:3 }}>
                 <span style={{ fontSize:10, color:'var(--text3)' }}>Posizione</span>
                 <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:3 }}>
-                  {[['top','↑ Alto'],['bottom','↓ Basso'],['left','← Sinistra'],['right','Destra →']].map(([v,lbl]) => (
+                  {[['top','↑ Top'],['bottom','↓ Bottom'],['left','← Sinistra'],['right','Destra →']].map(([v,lbl]) => (
                     <button key={v} onClick={() => setIns('position', v)} style={{
                       padding:'3px 6px', fontSize:10, borderRadius:4, cursor:'pointer',
                       border:`1px solid ${ins.position===v ? 'var(--gold)' : 'var(--border)'}`,
@@ -526,7 +526,7 @@ export default function CoverStyleEditor({
                 </div>
                 <div>
                   <span style={{ fontSize:10, color:'var(--text3)' }}>
-                    Opacità {Math.round((ins.opacity??0.85)*100)}%
+                    Opacity {Math.round((ins.opacity??0.85)*100)}%
                   </span>
                   <input type="range" min={0.1} max={1} step={0.05}
                     value={ins.opacity??0.85}

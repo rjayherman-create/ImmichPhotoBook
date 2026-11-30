@@ -16,7 +16,7 @@ import it from './locales/it.js'
 import en from './locales/en.js'
 
 export const LOCALES = {
-  it: { label: 'Italiano', dict: it },
+  
   en: { label: 'English',  dict: en },
 }
 
@@ -38,16 +38,16 @@ function merge(base, override) {
 
 // Build merged dictionaries (all locales filled from Italian base)
 const DICTS = Object.fromEntries(
-  Object.entries(LOCALES).map(([code, { dict }]) => [code, merge(it, dict)])
+  Object.entries(LOCALES).map(([code, { dict }]) => [code, dict])
 )
 
 // Context
-const I18nContext = createContext({ lang: DEFAULT_LANG, t: it, setLang: () => {} })
+const I18nContext = createContext({ lang: DEFAULT_LANG, t: en, setLang: () => {} })
 
 export function I18nProvider({ children }) {
   const [lang, setLangState] = useState(() => {
-    const saved = localStorage.getItem(STORAGE_KEY)
-    return saved && LOCALES[saved] ? saved : DEFAULT_LANG
+    localStorage.setItem(STORAGE_KEY, 'en')
+    return 'en'
   })
 
   const setLang = useCallback((code) => {
@@ -62,7 +62,7 @@ export function I18nProvider({ children }) {
     document.documentElement.lang = lang
   }, [lang])
 
-  const t = DICTS[lang] || it
+  const t = DICTS[lang] || en
 
   return (
     <I18nContext.Provider value={{ lang, t, setLang }}>
