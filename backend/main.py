@@ -66,15 +66,15 @@ async def require_auth(req: Request):
 
 def rl_export(req: Request):
     if not _check_bucket(f"exp:{_ip(req)}", 4, 4/60):
-        raise HTTPException(429, "Troppe richieste export. Riprova tra qualche minuto.")
+        raise HTTPException(429, "Too many exports. Please try again in a few minutes.")
 
 def rl_generate(req: Request):
     if not _check_bucket(f"gen:{_ip(req)}", 10, 10/60):
-        raise HTTPException(429, "Troppe richieste. Attendi un momento.")
+        raise HTTPException(429, "Too many requests. Please wait a moment.")
 
 def rl_api(req: Request):
     if not _check_bucket(f"api:{_ip(req)}", 120, 2.0):
-        raise HTTPException(429, "Troppo traffico. Riprova tra poco.")
+        raise HTTPException(429, "The service is busy. Please try again shortly.")
 CACHE_DIR    = DATA_DIR / "cache"
 EXPORT_DIR   = DATA_DIR / "exports"
 PROJECTS_DIR = DATA_DIR / "projects"
@@ -380,9 +380,9 @@ async def duplicate_profile(pid: str):
 
 def _default_page_types():
     return [
-        {"id": str(uuid.uuid4()), "label": "1 foto", "slots": default_slot_grid(1)},
-        {"id": str(uuid.uuid4()), "label": "2 foto", "slots": default_slot_grid(2)},
-        {"id": str(uuid.uuid4()), "label": "4 foto", "slots": default_slot_grid(4)},
+        {"id": str(uuid.uuid4()), "label": "1 photo", "slots": default_slot_grid(1)},
+        {"id": str(uuid.uuid4()), "label": "2 photos", "slots": default_slot_grid(2)},
+        {"id": str(uuid.uuid4()), "label": "4 photos", "slots": default_slot_grid(4)},
     ]
 
 @app.get("/api/profiles")
@@ -648,7 +648,7 @@ async def generate_layout_new(req: GenerateRequest, _rl: None = Depends(rl_gener
 @app.get("/api/layout/generate/log")
 async def download_generation_log():
     """Download the log from the last album generation."""
-    log = _last_log.get("latest", "Nessun log disponibile. Genera un album prima.")
+    log = _last_log.get("latest", "No log available. Generate an album first.")
     return Response(
         content=log.encode("utf-8"),
         media_type="text/plain; charset=utf-8",
@@ -855,11 +855,11 @@ async def get_color_profiles():
     result = {}
     for pid, path in ICC_PROFILES.items():
         if path is None:
-            result[pid] = {"available": False, "reason": "File ICC non incluso in questa installazione. Verrà usato sRGB come fallback."}
+            result[pid] = {"available": False, "reason": "This color profile is not installed. sRGB will be used."}
         elif _icc_path(pid) is not None:
             result[pid] = {"available": True, "reason": ""}
         else:
-            result[pid] = {"available": False, "reason": f"File ICC mancante sul server ({path}). Verrà usato sRGB come fallback."}
+            result[pid] = {"available": False, "reason": f"Color profile missing on the server ({path}). sRGB will be used."}
     return result
 
 def _set_progress(pct: int, step: str):
@@ -886,13 +886,13 @@ async def _fetch_photos(asset_ids: set, hires: bool = False) -> dict:
     _max_hires = config_loader.cfg('performance', 'max_hires_photos')
     if hires and total > _max_hires:
         raise ValueError(
-            f"Troppo foto hi-res ({total} > {_max_hires}). "
-            f"Usa la modalità 'Anteprima' oppure dividi l'album in parti più piccole."
+            f"Too many full-resolution photos ({total} > {_max_hires}). "
+            f"Use preview quality or divide the album into smaller parts."
         )
 
     def on_progress(done: int, tot: int):
         pct = 10 + int(done / tot * 60)   # 10% → 70%
-        _set_progress(pct, f"Scaricamento foto {done}/{tot}")
+        _set_progress(pct, f"Downloading photo {done}/{tot}")
 
     photo_cache = await ic.fetch_assets_bulk(
         ids,
@@ -948,7 +948,7 @@ async def export_book(req: ExportRequest, _rl: None = Depends(rl_export)):
         photo_cache = await _fetch_photos(asset_ids, hires=hires)
         _check_cancel()
 
-        _set_progress(72, "Generazione mappa GPS…")
+        _set_progress(72, "Generating GPS map…")
         map_image = None
         if req.locations:
             map_image = generate_map_image(req.locations, 800, 400, map_style=profile.get("map_style"))
@@ -1041,7 +1041,7 @@ async def export_book(req: ExportRequest, _rl: None = Depends(rl_export)):
         except asyncio.TimeoutError:
             logger.error(f"PDF timeout after {pdf_timeout}s for {n_pages} pages")
             _export_progress.update({"pct": 0, "done": True,
-                "error": f"Timeout ({pdf_timeout}s) — album troppo grande, prova con meno foto o qualità 'Anteprima'"})
+                "error": f"Timeout ({pdf_timeout}s) — album is too large; try fewer photos or preview quality"})
             raise HTTPException(500, "PDF generation timed out")
         except ValueError as e:
             _export_progress.update({"pct": 0, "done": True, "error": str(e)})

@@ -85,7 +85,7 @@ function CandidateRow({ cand, expanded, onToggle }) {
           {b.unused_bonus    && <div style={{fontSize:10,color:C.green,fontFamily:C.mono,marginTop:4}}>↳ Bonus nuovo layout: −30 pt</div>}
           {b.rhythm_penalty  && <div style={{fontSize:10,color:C.gold,fontFamily:C.mono,marginTop:2}}>↳ Rhythm penalty: +4 pt</div>}
           <div style={{fontSize:9,color:C.text3,fontFamily:C.mono,marginTop:6}}>
-            {`slot_foto:${b.n_photo_slots??'?'}  slot_T:${b.n_caption_slots??'?'}  target_densità:${b.slot_target??'?'}`}
+            {`photo_slots:${b.n_photo_slots??'?'}  slot_T:${b.n_caption_slots??'?'}  target_density:${b.slot_target??'?'}`}
           </div>
         </div>
       )}
@@ -537,7 +537,7 @@ export default function LogViewer({ pageLogs, excludedPhotos=[], currentPage, on
           faceStr = `volti=${s.faces.count} prom=${s.faces.prominent} bbox=[${bb}] tagliato=${s.faces.would_clip?'SÌ':'no'}`
         }
         const tr = s.transform ? `pan={x:${s.transform.x}, y:${s.transform.y}, zoom:${s.transform.zoom}}` : 'no pan'
-        const q  = s.quality_score != null ? `qualità=${s.quality_score}` : ''
+        const q  = s.quality_score != null ? `quality=${s.quality_score}` : ''
         lines.push(`  ${ori} Slot ${s.slot_idx+1}: ${s.filename}`)
         lines.push(`       orient: foto=${ph} slot=${sl} | AR foto=${s.photo_ar} slot=${s.slot_ar} | dim=${s.dim_src||'?'}`)
         lines.push(`       ${faceStr}`)
