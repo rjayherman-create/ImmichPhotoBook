@@ -8,6 +8,8 @@ import uuid
 from datetime import datetime
 from pathlib import Path
 from PIL import Image, ImageOps
+from pillow_heif import register_heif_opener
+register_heif_opener(thumbnails=False)
 import boto3
 from botocore.config import Config
 from fastapi import APIRouter, UploadFile, File, Form, HTTPException
@@ -66,7 +68,7 @@ def upload_photo(album_id: str, photo: UploadFile = File(...), relative_path: st
     try:
         with Image.open(io.BytesIO(raw)) as image:
             fmt = image.format
-            if fmt not in ('JPEG','PNG','WEBP','TIFF'): raise ValueError('Unsupported format')
+            if fmt not in ('JPEG','PNG','WEBP','TIFF','HEIF'): raise ValueError('Unsupported format')
             image.verify()
         with Image.open(io.BytesIO(raw)) as image:
             exif = image.getexif()
@@ -75,14 +77,14 @@ def upload_photo(album_id: str, photo: UploadFile = File(...), relative_path: st
             width, height = image.size
             image = image.convert('RGB'); image.thumbnail((1200,1200))
             preview = io.BytesIO(); image.save(preview, 'JPEG', quality=88)
-    except Exception: raise HTTPException(400, 'Use a valid JPG, PNG, WebP or TIFF photo. Convert HEIC to JPG first.')
+    except Exception: raise HTTPException(400, 'Use a valid JPG, PNG, WebP, TIFF or HEIC photo.')
     try:
         dt = datetime.strptime(captured, '%Y:%m:%d %H:%M:%S').isoformat()
     except ValueError:
         try: dt = datetime.fromisoformat(modified.replace('Z', '+00:00')).isoformat()
         except ValueError: dt = '1970-01-01T00:00:00'
     key = f'albums/{album_id}/{aid}'
-    ct = {'JPEG':'image/jpeg','PNG':'image/png','WEBP':'image/webp','TIFF':'image/tiff'}[fmt]
+    ct = {'JPEG':'image/jpeg','PNG':'image/png','WEBP':'image/webp','TIFF':'image/tiff','HEIF':'image/heic'}[fmt]
     try: client().put_object(Bucket=os.environ['S3_BUCKET'], Key=key, Body=raw, ContentType=ct)
     except Exception: raise HTTPException(502, 'Photo storage is unavailable. Retry this photo.')
     (ROOT / (aid + '.jpg')).write_bytes(preview.getvalue())
