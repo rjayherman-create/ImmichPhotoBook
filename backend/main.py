@@ -9,6 +9,11 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
+from urllib.parse import quote
+
+def attachment_header(filename):
+    return "attachment; filename=\"album-download\"; filename*=UTF-8''" + quote(filename, safe="")
+
 import config_loader
 import source_router as ic
 from layout_engine import (build_flow, generate_layout, extract_gps_locations,
@@ -986,7 +991,7 @@ async def export_book(req: ExportRequest, _rl: None = Depends(rl_export)):
             _export_progress.update({"pct": 100, "step": "Completato", "done": True, "error": ""})
             return Response(
                 zip_bytes, media_type="application/zip",
-                headers={"Content-Disposition": f'attachment; filename="{album_slug}_svg.zip"'}
+                headers={"Content-Disposition": attachment_header(album_slug + '_svg.zip')}
             )
 
         # PDF — run in thread executor so async loop stays responsive
@@ -1058,12 +1063,12 @@ async def export_book(req: ExportRequest, _rl: None = Depends(rl_export)):
             buf.seek(0)
             return Response(
                 buf.read(), media_type="application/zip",
-                headers={"Content-Disposition": f'attachment; filename="{album_slug}_export.zip"'}
+                headers={"Content-Disposition": attachment_header(album_slug + '_export.zip')}
             )
 
         return Response(
             pdf_bytes, media_type="application/pdf",
-            headers={"Content-Disposition": f'attachment; filename="{album_slug}.pdf"'}
+            headers={"Content-Disposition": attachment_header(album_slug + '.pdf')}
         )
 
     except HTTPException:

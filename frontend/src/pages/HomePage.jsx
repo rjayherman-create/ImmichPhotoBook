@@ -34,6 +34,7 @@ export default function HomePage() {
         sessionStorage.setItem('photobook_transforms', JSON.stringify(data.photo_transforms))
       else sessionStorage.removeItem('photobook_transforms')
       sessionStorage.setItem('photobook_project_id', id)
+      sessionStorage.setItem('photobook_project_name', data.name || 'Family album')
       navigate('/preview')
     } catch { setError('This album could not be opened. Please try again.') }
     finally { setOpening(null) }
