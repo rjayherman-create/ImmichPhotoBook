@@ -5,6 +5,7 @@ import io
 import json
 import os
 import uuid
+import threading
 from datetime import datetime
 from pathlib import Path
 from PIL import Image, ImageOps
@@ -18,6 +19,7 @@ import local_source
 ROOT = Path('/data/bucket_photos')
 ROOT.mkdir(parents=True, exist_ok=True)
 router = APIRouter(prefix='/api/import')
+metadata_lock=threading.RLock()
 
 def client():
     return boto3.client('s3', endpoint_url=os.environ['S3_ENDPOINT'],
@@ -87,11 +89,15 @@ def upload_photo(album_id: str, photo: UploadFile = File(...), relative_path: st
     ct = {'JPEG':'image/jpeg','PNG':'image/png','WEBP':'image/webp','TIFF':'image/tiff','HEIF':'image/heic'}[fmt]
     try: client().put_object(Bucket=os.environ['S3_BUCKET'], Key=key, Body=raw, ContentType=ct)
     except Exception: raise HTTPException(502, 'Photo storage is unavailable. Retry this photo.')
-    (ROOT / (aid + '.jpg')).write_bytes(preview.getvalue())
-    data['assets'].append({'id':aid, 'type':'IMAGE','originalFileName':name,'localDateTime':dt,
-        'fileCreatedAt':dt,'isFavorite':False,'people':[], 'checksum':digest, '_bucket_key':key,
-        'exifInfo':{'exifImageWidth':width,'exifImageHeight':height,'dateTimeOriginal':dt, 'latitude':None,'longitude':None,'description':''}})
-    write(data)
+    with metadata_lock:
+        (ROOT / (aid + '.jpg')).write_bytes(preview.getvalue())
+        data=read(album_id)
+        for existing in data['assets']:
+            if existing['checksum']==digest: return {'id':existing['id'],'duplicate':True}
+        data['assets'].append({'id':aid, 'type':'IMAGE','originalFileName':name,'localDateTime':dt,
+            'fileCreatedAt':dt,'isFavorite':False,'people':[], 'checksum':digest, 'file_size':len(raw), '_bucket_key':key,
+            'exifInfo':{'exifImageWidth':width,'exifImageHeight':height,'dateTimeOriginal':dt, 'latitude':None,'longitude':None,'description':''}})
+        write(data)
     return {'id':aid,'duplicate':False}
 
 async def test_connection(): return bool(os.getenv('S3_BUCKET'))

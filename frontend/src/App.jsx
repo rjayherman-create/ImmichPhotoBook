@@ -73,11 +73,11 @@ function Shell() {
   }, [location.pathname])
 
   const NAV = [
-    { path: '/', label: 'My workspace', icon: '🏠' },
-    { path: '/import',   label: 'Add photos',     icon: '⚙️' },
-    { path: '/profiles', label: 'Print sizes',   icon: '📐' },
-    { path: '/wedding',   label: 'Wedding designer',     icon: '🖼️' },
-    { path: '/preview',  label: 'Edit & export',    icon: '📖' },
+    { path: '/', label: 'My workspace', icon: '⌂' },
+    { path: '/import',   label: 'Add photos',     icon: '↥' },
+    { path: '/profiles', label: 'Print sizes',   icon: '▣' },
+    { path: '/wedding',   label: 'Wedding designer',     icon: '✧' },
+    { path: '/preview',  label: 'Edit & export',    icon: '▤' },
     ...(devTools ? [{ path: '/deep-config', label: t.nav.deepConfig, icon: '🔧' }] : []),
   ]
 
@@ -85,7 +85,7 @@ function Shell() {
   const isActive = (path) => path === '/' ? location.pathname === '/' : currentPath === path
 
   return (
-    <div className="app-shell">
+    <div className={`app-shell wedding-studio${location.pathname.startsWith('/preview') ? ' is-editor' : ''}`}>
       <aside className="sidebar" style={{
         width: navCollapsed ? 48 : 220,
         minWidth: navCollapsed ? 48 : 220,
@@ -115,8 +115,7 @@ function Shell() {
 
         {!navCollapsed && (
           <div className="sidebar-logo">
-            <h1>{t.app.title}<span>{t.app.subtitle}</span><br/>{t.app.subtitle2 || ''}</h1>
-            <p>{t.app.tagline}</p>
+            <div className="studio-monogram">P<span>✦</span></div><h1>PhotoBook<span>Wedding Studio</span></h1><p>YOUR DAY, BEAUTIFULLY BOUND</p>
           </div>
         )}
 
@@ -131,7 +130,7 @@ function Shell() {
                 padding: navCollapsed ? '10px 0' : undefined,
               }}>
               <span className="icon">{item.icon}</span>
-              {!navCollapsed && item.label}
+              <span className={navCollapsed ? 'nav-label collapsed' : 'nav-label'}>{item.label}</span>
             </button>
           ))}
         </nav>

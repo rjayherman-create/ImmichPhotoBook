@@ -61,10 +61,11 @@ export default function LoginGate({ children }) {
 
   // Login form
   return (
-    <div style={{ position:'fixed', inset:0, background:'#0c0d10',
+    <div className="studio-login" style={{ position:'fixed', inset:0, background:'#0c0d10',
       display:'flex', alignItems:'center', justifyContent:'center',
       fontFamily:"'Sora','Segoe UI',sans-serif" }}>
-      <div style={{ width:'min(420px, calc(100vw - 32px))', background:'#13141a', border:'1px solid #252830',
+      <div className="studio-login-intro"><p>PHOTOBOOK · WEDDING STUDIO</p><h2>Your day.<br/><em>Beautifully bound.</em></h2><span>A private home for your family’s most meaningful photographs.</span></div>
+      <div className="studio-login-card" style={{ width:'min(420px, calc(100vw - 32px))', background:'#13141a', border:'1px solid #252830',
         borderRadius:12, padding:40, boxShadow:'0 32px 80px rgba(0,0,0,0.7)' }}>
         {/* Logo */}
         <div style={{ textAlign:'center', marginBottom:32 }}>
