@@ -762,6 +762,9 @@ def _draw_photo_page_fast(c: canvas.Canvas, page: dict,
     """
     if bleed > 0 and crop_marks:
         _draw_bleed_marks(c, pw, ph, bleed)
+    if page.get("background"):
+        c.setFillColorRGB(*_hex_to_rgb(page["background"]))
+        c.rect(0, 0, pw, ph, fill=1, stroke=0)
     items = page.get("items", [])
     if not items:
         return

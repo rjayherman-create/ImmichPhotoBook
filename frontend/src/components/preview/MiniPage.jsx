@@ -4,7 +4,7 @@ import { getPageDims, slotRect } from '../../utils/pageGeometry'
 export default function MiniPage({ page, profile, scale=0.07 }) {
   const [pw,ph] = getPageDims(profile)
   return (
-    <div style={{width:pw*scale,height:ph*scale,background:'#e8e4dc',position:'relative',overflow:'hidden',flexShrink:0}}>
+    <div style={{width:pw*scale,height:ph*scale,background:page?.background||'#e8e4dc',position:'relative',overflow:'hidden',flexShrink:0}}>
       {(page?.items||[]).map((id,i)=>{
         const r=slotRect(id.slot||{x:0,y:0,w:100,h:100},pw,ph,profile,scale,null)
         const s={position:'absolute',left:r.x,top:r.y,width:r.w,height:r.h,overflow:'hidden'}

@@ -186,6 +186,8 @@ apply_config(_load_smart_config())
 app = FastAPI(title="PhotoBook Creator")
 from bucket_source import router as import_router
 app.include_router(import_router)
+from wedding import router as wedding_router
+app.include_router(wedding_router)
 
 app.add_middleware(
     CORSMiddleware,

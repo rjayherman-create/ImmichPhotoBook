@@ -39,6 +39,7 @@ def write(data):
     tmp.replace(path)
 
 def asset(aid):
+    aid=aid.split("~")[0]
     for path in ROOT.glob('*.json'):
         for photo in json.loads(path.read_text()).get('assets', []):
             if photo['id'] == aid: return photo
@@ -103,12 +104,15 @@ async def get_album_detail(aid):
     return {**data,'assetCount':len(data['assets'])}
 async def get_asset_thumbnail(aid, size='thumbnail'):
     asset(aid)
-    return (ROOT / (aid + '.jpg')).read_bytes()
+    original, _, effect=aid.partition('~')
+    return apply_effect((ROOT / (original + '.jpg')).read_bytes(),effect)
 async def get_asset_original(aid, client=None):
     photo=asset(aid)
     def fetch():
         obj=globals()['client']().get_object(Bucket=os.environ['S3_BUCKET'],Key=photo['_bucket_key'])
-        return obj['Body'].read(), obj.get('ContentType','image/jpeg')
+        raw=obj['Body'].read()
+        effect=aid.partition('~')[2]
+        return (apply_effect(raw,effect),'image/jpeg') if effect else (raw,obj.get('ContentType','image/jpeg'))
     return await asyncio.to_thread(fetch)
 async def get_asset_detail(aid): return asset(aid)
 async def update_asset_description(aid, description): return False
@@ -125,3 +129,13 @@ async def fetch_assets_bulk(asset_ids, hires=False, on_progress=None, max_concur
 
 def get_base_url(): return ''
 def get_headers(): return {}
+
+
+def apply_effect(raw,effect):
+    if not effect: return raw
+    if effect not in ('mono','sepia'): raise HTTPException(400,'Unknown photo effect')
+    with Image.open(io.BytesIO(raw)) as im:
+        im=ImageOps.exif_transpose(im)
+        gray=ImageOps.grayscale(im)
+        if effect=='sepia': gray=ImageOps.colorize(gray,'#30251c','#f3e6cb')
+        out=io.BytesIO();gray.save(out,'JPEG',quality=96);return out.getvalue()

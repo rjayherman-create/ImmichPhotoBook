@@ -17,6 +17,7 @@ function isNewer(current, latest) {
   }
   return false
 }
+import WeddingPage from './pages/WeddingPage'
 import ImportPage from './pages/ImportPage'
 import ConfigPage from './pages/ConfigPage'
 import HomePage from './pages/HomePage'
@@ -75,7 +76,7 @@ function Shell() {
     { path: '/', label: 'My workspace', icon: '🏠' },
     { path: '/import',   label: 'Add photos',     icon: '⚙️' },
     { path: '/profiles', label: 'Print sizes',   icon: '📐' },
-    { path: '/albums',   label: 'Create album',     icon: '🖼️' },
+    { path: '/wedding',   label: 'Wedding designer',     icon: '🖼️' },
     { path: '/preview',  label: 'Edit & export',    icon: '📖' },
     ...(devTools ? [{ path: '/deep-config', label: t.nav.deepConfig, icon: '🔧' }] : []),
   ]
@@ -140,7 +141,7 @@ function Shell() {
             <div className="sidebar-conn">
               <span className={`conn-dot${connected === true ? ' ok' : connected === false ? ' err' : ''}`}/>
               {connected === true
-                ? (sourceType === 'local' ? t.connection.connectedLocal : t.connection.connected)
+                ? (sourceType === 'bucket' ? 'Photo bucket connected' : sourceType === 'local' ? t.connection.connectedLocal : t.connection.connected)
                 : connected === false
                 ? t.connection.disconnected
                 : t.connection.checking}
@@ -164,7 +165,7 @@ function Shell() {
       <main className="main-content">
         <SourceContext.Provider value={sourceType}>
         {location.pathname !== '/' && <div className="workflow-bar" aria-label="Album steps">
-          {[['/import', '1. Photos'], ['/profiles', '2. Print size'], ['/albums', '3. Create'], ['/preview', '4. Edit & export']].map(([path, label]) => <button key={path} className={isActive(path) ? 'current' : ''} aria-current={isActive(path) ? 'step' : undefined} onClick={() => navigate(path)}>{label}</button>)}
+          {[['/import', '1. Photos'], ['/profiles', '2. Print size'], ['/wedding', '3. Design'], ['/preview', '4. Edit & export']].map(([path, label]) => <button key={path} className={isActive(path) ? 'current' : ''} aria-current={isActive(path) ? 'step' : undefined} onClick={() => navigate(path)}>{label}</button>)}
           <button onClick={() => navigate('/')}>My albums</button>
         </div>}
         {demoMode && !demoDismissed && (
@@ -188,6 +189,7 @@ function Shell() {
         )}
         <Routes>
           <Route path="/"         element={<HomePage />} />
+          <Route path="/wedding" element={<WeddingPage />} />
           <Route path="/import" element={<ImportPage />} />
           <Route path="/config"   element={<ConfigPage />} />
           <Route path="/profiles" element={<ProfilesPage />} />

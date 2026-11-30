@@ -39,11 +39,11 @@ export default function HomePage() {
     finally { setOpening(null) }
   }
   const ready = status?.connected && profiles.length > 0
-  const nextPath = !status?.connected ? '/import' : !profiles.length ? '/profiles' : '/albums'
+  const nextPath = status?.connected ? '/wedding' : '/import'
   const steps = [
     { number: '01', title: 'Add your photos', text: 'Choose a folder on your computer. Save originals to your photo bucket.', path: '/import', done: status?.connected },
-    { number: '02', title: 'Choose your print size', text: 'Set page dimensions, margins and layouts for your printer.', path: '/profiles', done: profiles.length > 0 },
-    { number: '03', title: 'Build your album', text: 'Select photos and generate an editable page arrangement.', path: '/albums', done: projects.length > 0 },
+    { number: '02', title: 'Review wedding stages', text: 'Confirm the ceremony stages and family sides.', path: '/wedding', done: profiles.length > 0 },
+    { number: '03', title: 'Choose a design', text: 'Pick one of ten designs and your interior page count.', path: '/wedding', done: projects.length > 0 },
     { number: '04', title: 'Review & export', text: 'Adjust spreads, save your project and download a print PDF.', path: '/preview', done: false },
   ]
   const visible = projects.filter(p => `${p.name} ${p.album_name || ''}`.toLowerCase().includes(search.toLowerCase()))

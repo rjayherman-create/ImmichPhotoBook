@@ -43,7 +43,7 @@ export default function ImportPage() {
       {!album && <button className="btn btn-primary btn-lg" disabled={busy || !files.length || !name.trim()} onClick={()=>upload()}>Upload pictures</button>}
       {album && !busy && done===0 && !failures.length && <button className="btn" onClick={()=>upload()}>Retry upload</button>}
       {failures.length>0 && <button className="btn" disabled={busy} onClick={()=>upload(true)}>Retry {failures.length} failed pictures</button>}
-      {done>0 && !busy && <button className="btn btn-primary" onClick={()=>navigate('/profiles')}>Next: choose print size →</button>}
+      {done>0 && !busy && <button className="btn btn-primary" onClick={()=>navigate('/wedding')}>Next: design your wedding album →</button>}
     </div>
   </div>
 }
