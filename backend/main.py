@@ -14,6 +14,7 @@ from urllib.parse import quote
 def attachment_header(filename):
     return "attachment; filename=\"album-download\"; filename*=UTF-8''" + quote(filename, safe="")
 
+import project_history as history
 import config_loader
 import source_router as ic
 from layout_engine import (build_flow, generate_layout, extract_gps_locations,
@@ -1158,28 +1159,23 @@ class ProjectSave(BaseModel):
 
 @app.get("/api/projects")
 async def list_projects():
-    projects = []
-    for f in sorted(PROJECTS_DIR.glob("*.json"), key=lambda p: -p.stat().st_mtime):
-        try:
-            data = json.loads(f.read_text())
-            projects.append({
-                "id": f.stem,
-                "name": data.get("name", "Senza nome"),
-                "album_name": data.get("album", {}).get("albumName", ""),
-                "saved_at": data.get("saved_at", ""),
-                "page_count": len(data.get("pages", [])),
-                "profile_name": data.get("profile", {}).get("name", ""),
-            })
-        except Exception:
-            pass
-    return projects
+    return history.summaries()
+
+@app.get("/api/projects/{pid}/history")
+async def album_history(pid: str):
+    history.ensure_initial(pid)
+    return [{"id":v['id'],"created_at":v['created_at'],"event":v['event'],"name":v['name'],"page_count":v['page_count']} for v in history.versions(pid)]
+
+@app.post("/api/projects/{pid}/history/{vid}/restore")
+async def restore_album_version(pid: str, vid: str):
+    return history.restore(pid,vid)
 
 @app.post("/api/projects")
 async def save_project(project: ProjectSave):
     pid = str(uuid.uuid4())
     data = project.dict()
     data["saved_at"] = datetime.now().isoformat(timespec="seconds")
-    (PROJECTS_DIR / f"{pid}.json").write_text(json.dumps(data, indent=2))
+    history.save_data(pid,data,"Album created")
     return {"id": pid, "saved_at": data["saved_at"]}
 
 @app.get("/api/projects/{pid}")
@@ -1188,6 +1184,7 @@ async def load_project(pid: str):
     if not path.exists():
         raise HTTPException(404, "Project not found")
     data = json.loads(path.read_text())
+    history.opened(pid)
     data["id"] = pid
     return data
 
@@ -1201,7 +1198,7 @@ async def update_project(pid: str, project: ProjectSave):
     existing = json.loads(path.read_text())
     data["saved_at"] = existing.get("saved_at", datetime.now().isoformat(timespec="seconds"))
     data["updated_at"] = datetime.now().isoformat(timespec="seconds")
-    path.write_text(json.dumps(data, indent=2))
+    history.save_data(pid,data)
     return {"id": pid, "updated_at": data["updated_at"]}
 
 @app.delete("/api/projects/{pid}")

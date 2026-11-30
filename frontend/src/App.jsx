@@ -17,6 +17,7 @@ function isNewer(current, latest) {
   }
   return false
 }
+import HistoryPage from './pages/HistoryPage'
 import WeddingPage from './pages/WeddingPage'
 import ImportPage from './pages/ImportPage'
 import ConfigPage from './pages/ConfigPage'
@@ -75,7 +76,7 @@ function Shell() {
   const NAV = [
     { path: '/', label: 'My workspace', icon: '⌂' },
     { path: '/import',   label: 'Add photos',     icon: '↥' },
-    { path: '/profiles', label: 'Print sizes',   icon: '▣' },
+    { path: '/history', label: 'Album history', icon: '◷' },
     { path: '/wedding',   label: 'Wedding designer',     icon: '✧' },
     { path: '/preview',  label: 'Edit & export',    icon: '▤' },
     ...(devTools ? [{ path: '/deep-config', label: t.nav.deepConfig, icon: '🔧' }] : []),
@@ -188,6 +189,7 @@ function Shell() {
         )}
         <Routes>
           <Route path="/"         element={<HomePage />} />
+          <Route path="/history" element={<HistoryPage />} />
           <Route path="/wedding" element={<WeddingPage />} />
           <Route path="/import" element={<ImportPage />} />
           <Route path="/config"   element={<ConfigPage />} />

@@ -234,5 +234,7 @@ async def plan(aid: str, body: dict):
     if profile['page_size'] not in ('20x20','30x30','20x30','30x40'): raise HTTPException(400,'Unsupported print size')
     (PROFILES_DIR/(profile_id+'.json')).write_text(json.dumps(profile))
     result={'name':data['albumName']+' — '+template['name'],'album':{**data,'assetCount':len(photos)},'profile':profile,'pages':pages,'locations':[],'photo_transforms':{},'saved_at':__import__('datetime').datetime.now().isoformat()}
-    pid=str(uuid.uuid4());(PROJECTS_DIR/(pid+'.json')).write_text(json.dumps(result))
+    pid=str(uuid.uuid4())
+    from project_history import save_data
+    save_data(pid,result,'Album generated')
     return {**result,'id':pid}

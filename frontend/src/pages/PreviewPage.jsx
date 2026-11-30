@@ -23,7 +23,7 @@ export default function PreviewPage({ devTools = false }) {
   const t = useT(); const tp = t.preview
   const navigate=useNavigate()
   const [layout,setLayout]=useState(null)
-  const [currentPage,setCurrentPage]=useState(-1)
+  const [currentPage,setCurrentPage]=useState(()=>{try{return JSON.parse(sessionStorage.getItem('photobook_layout')||'null')?.current_page??-1}catch{return -1}})
   const [photoAspects,setPhotoAspects]=useState({})
   const [photoTransforms,setPhotoTransforms]=useState({})  // key → {x,y,zoom}
   const originalTransformsRef = useRef({})  // immutable copy of algo-computed transforms
@@ -174,7 +174,7 @@ export default function PreviewPage({ devTools = false }) {
         }
         setLastAutoSave(new Date())
       } catch {}
-    }, 5 * 60 * 1000)
+    }, 30 * 1000)
     return () => clearInterval(autoSaveTimerRef.current)
   }, [!!layout])  // restart only when layout goes null↔loaded
 
