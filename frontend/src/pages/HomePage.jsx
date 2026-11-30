@@ -1,319 +1,72 @@
-/**
- * HomePage.jsx — Dashboard principale di PhotoBook Studio.
- * Landing page con stato sistema, accesso rapido ai progetti e CTA principale.
- */
-import { useState, useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import axios from 'axios'
-import { useT } from '../i18n.jsx'
 
-// ── Stat card ─────────────────────────────────────────────────────────────────
-function StatCard({ icon, value, label, sub, onClick, accent = false, disabled = false }) {
-  const [hover, setHover] = useState(false)
-  return (
-    <div
-      onClick={disabled ? undefined : onClick}
-      onMouseEnter={() => !disabled && setHover(true)}
-      onMouseLeave={() => setHover(false)}
-      style={{
-        flex: 1, minWidth: 160,
-        background: hover ? 'var(--bg3)' : 'var(--bg2)',
-        border: `1px solid ${accent && !disabled ? 'rgba(212,170,90,0.35)' : 'var(--border)'}`,
-        borderRadius: 10, padding: '20px 22px',
-        cursor: disabled ? 'default' : 'pointer',
-        transition: 'background 0.15s, border-color 0.15s, transform 0.15s',
-        transform: hover ? 'translateY(-2px)' : 'none',
-        opacity: disabled ? 0.5 : 1,
-      }}>
-      <div style={{ fontSize: 28, marginBottom: 10 }}>{icon}</div>
-      <div style={{
-        fontSize: 32, fontWeight: 700, lineHeight: 1,
-        color: accent ? 'var(--gold)' : 'var(--text)',
-        fontFamily: "'JetBrains Mono', monospace",
-        marginBottom: 4,
-      }}>{value}</div>
-      <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--text2)', marginBottom: 3 }}>{label}</div>
-      {sub && <div style={{ fontSize: 11, color: 'var(--text3)', fontFamily: "'JetBrains Mono', monospace" }}>{sub}</div>}
-    </div>
-  )
-}
-
-// ── Project row ───────────────────────────────────────────────────────────────
-function ProjectRow({ project, onOpen, onDelete, th }) {
-  const [hover, setHover] = useState(false)
-  const fmt = iso => {
-    if (!iso) return ''
-    const d = new Date(iso)
-    const now = new Date()
-    const diffH = (now - d) / 3_600_000
-    if (diffH < 1)   return th.timeMin(Math.round(diffH * 60))
-    if (diffH < 24)  return th.timeHour(Math.round(diffH))
-    if (diffH < 168) return th.timeDays(Math.round(diffH / 24))
-    return d.toLocaleDateString('it-IT')
-  }
-
-  return (
-    <div
-      onMouseEnter={() => setHover(true)}
-      onMouseLeave={() => setHover(false)}
-      style={{
-        display: 'flex', alignItems: 'center', gap: 14,
-        padding: '12px 16px', borderRadius: 8,
-        background: hover ? 'var(--bg3)' : 'transparent',
-        border: '1px solid transparent',
-        borderColor: hover ? 'var(--border)' : 'transparent',
-        transition: 'all 0.12s', cursor: 'pointer',
-      }}
-      onClick={() => onOpen(project.id)}>
-      <div style={{ fontSize: 22, flexShrink: 0 }}>📂</div>
-      <div style={{ flex: 1, minWidth: 0 }}>
-        <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--text)',
-          overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-          {project.name || th.unnamedProject}
-        </div>
-        <div style={{ fontSize: 11, color: 'var(--text3)', fontFamily: "'JetBrains Mono', monospace", marginTop: 2 }}>
-          {[project.album_name, project.profile_name, project.page_count ? `${project.page_count} pag.` : null]
-            .filter(Boolean).join(' · ')}
-        </div>
-      </div>
-      <div style={{ fontSize: 11, color: 'var(--text3)', fontFamily: "'JetBrains Mono', monospace",
-        flexShrink: 0, textAlign: 'right' }}>
-        {fmt(project.updated_at || project.saved_at)}
-      </div>
-      {hover && (
-        <button
-          onClick={e => { e.stopPropagation(); onDelete(project.id, project.name) }}
-          style={{ background: 'none', border: 'none', color: 'var(--text3)',
-            cursor: 'pointer', fontSize: 14, padding: '2px 4px', flexShrink: 0,
-            borderRadius: 4, lineHeight: 1 }}
-          title={th.deleteProjectTitle}>
-          🗑
-        </button>
-      )}
-      <div style={{ fontSize: 14, color: 'var(--gold)', flexShrink: 0 }}>→</div>
-    </div>
-  )
-}
-
-// ── Main HomePage ─────────────────────────────────────────────────────────────
 export default function HomePage() {
-  const t = useT()
-  const th = t.home
   const navigate = useNavigate()
-  const [connected, setConnected] = useState(null)   // null=checking, true, false
-  const [profileCount, setProfileCount] = useState(null)
+  const [status, setStatus] = useState(null)
+  const [profiles, setProfiles] = useState([])
   const [projects, setProjects] = useState([])
   const [loading, setLoading] = useState(true)
-
-  useEffect(() => {
-    Promise.all([
-      axios.get('/api/config/test').then(r => setConnected(r.data.connected)).catch(() => setConnected(false)),
-      axios.get('/api/profiles').then(r => setProfileCount(r.data.length)).catch(() => setProfileCount(0)),
-      axios.get('/api/projects').then(r => setProjects(r.data || [])).catch(() => setProjects([])),
-    ]).finally(() => setLoading(false))
-  }, [])
-
-  const loadProject = async (pid) => {
+  const [error, setError] = useState('')
+  const [opening, setOpening] = useState(null)
+  const [search, setSearch] = useState('')
+  const refresh = async () => {
+    setLoading(true); setError('')
     try {
-      const r = await axios.get(`/api/projects/${pid}`)
+      const [connection, sizes, saved] = await Promise.all([
+        axios.get('/api/config/test'), axios.get('/api/profiles'), axios.get('/api/projects'),
+      ])
+      setStatus(connection.data); setProfiles(sizes.data); setProjects(saved.data)
+    } catch { setError('We could not load your workspace. Your saved albums have not been changed.') }
+    finally { setLoading(false) }
+  }
+  useEffect(() => { refresh() }, [])
+  const openProject = async id => {
+    setOpening(id); setError('')
+    try {
+      const { data } = await axios.get(`/api/projects/${id}`)
       sessionStorage.setItem('photobook_layout', JSON.stringify({
-        album: r.data.album, profile: r.data.profile,
-        pages: r.data.pages, locations: r.data.locations || [],
-        page_logs: r.data.page_logs || [],
+        album: data.album, profile: data.profile, pages: data.pages,
+        locations: data.locations || [], page_logs: data.page_logs || [],
       }))
-      if (r.data.photo_transforms && Object.keys(r.data.photo_transforms).length)
-        sessionStorage.setItem('photobook_transforms', JSON.stringify(r.data.photo_transforms))
-      else
-        sessionStorage.removeItem('photobook_transforms')
-      sessionStorage.setItem('photobook_project_id', pid)
+      if (data.photo_transforms && Object.keys(data.photo_transforms).length)
+        sessionStorage.setItem('photobook_transforms', JSON.stringify(data.photo_transforms))
+      else sessionStorage.removeItem('photobook_transforms')
+      sessionStorage.setItem('photobook_project_id', id)
       navigate('/preview')
-    } catch { alert(th.loadError) }
+    } catch { setError('This album could not be opened. Please try again.') }
+    finally { setOpening(null) }
   }
-
-  const deleteProject = async (pid, name) => {
-    if (!window.confirm(t.preview.projectDeleteConfirm(name))) return
-    await axios.delete(`/api/projects/${pid}`)
-    setProjects(p => p.filter(x => x.id !== pid))
-  }
-
-  const lastProject = projects[0] || null
-  const connOk = connected === true
-  const connFail = connected === false
-
-  return (
-    <div style={{ maxWidth: 820, margin: '0 auto', padding: '40px 32px' }}>
-
-      {/* ── Header ── */}
-      <div style={{ marginBottom: 40 }}>
-        <h1 style={{
-          fontSize: 32, fontWeight: 700, color: 'var(--gold)',
-          fontFamily: "'Sora', sans-serif", letterSpacing: '-0.03em',
-          lineHeight: 1.1, margin: 0,
-        }}>
-          PhotoBook Studio
-        </h1>
-        <p style={{ fontSize: 14, color: 'var(--text3)', marginTop: 8 }}>
-          {th.subtitle}
-        </p>
+  const ready = status?.connected && profiles.length > 0
+  const nextPath = !status?.connected ? '/config' : !profiles.length ? '/profiles' : '/albums'
+  const steps = [
+    { number: '01', title: 'Connect your photos', text: 'Choose an Immich library or a folder on the server.', path: '/config', done: status?.connected },
+    { number: '02', title: 'Choose your print size', text: 'Set page dimensions, margins and layouts for your printer.', path: '/profiles', done: profiles.length > 0 },
+    { number: '03', title: 'Build your album', text: 'Select photos and generate an editable page arrangement.', path: '/albums', done: projects.length > 0 },
+    { number: '04', title: 'Review & export', text: 'Adjust spreads, save your project and download a print PDF.', path: '/preview', done: false },
+  ]
+  const visible = projects.filter(p => `${p.name} ${p.album_name || ''}`.toLowerCase().includes(search.toLowerCase()))
+  return <div className="workspace">
+    <header className="workspace-hero">
+      <div><p className="eyebrow">YOUR FAMILY, PAGE BY PAGE</p><h1>Make room for your memories.</h1>
+        <p className="hero-copy">Turn a collection of photographs into an album you can hold. Create, refine and return to each family story at your own pace.</p>
+        <button className="btn btn-primary btn-lg" disabled={loading || !!error} onClick={() => navigate(nextPath)}>{ready ? 'Create an album' : 'Set up your first album'} <span aria-hidden="true">→</span></button>
+        {projects.length > 0 && <button className="btn btn-lg" disabled={!!opening} onClick={() => openProject(projects[0].id)} style={{marginLeft: 10}}>Continue latest album</button>}
       </div>
-
-      {/* ── Status bar ── */}
-      <div style={{
-        display: 'flex', alignItems: 'center', gap: 10,
-        padding: '12px 16px', borderRadius: 8, marginBottom: 36,
-        background: connOk ? 'rgba(93,189,122,0.08)' : connFail ? 'rgba(224,80,80,0.08)' : 'var(--bg2)',
-        border: `1px solid ${connOk ? 'rgba(93,189,122,0.3)' : connFail ? 'rgba(224,80,80,0.3)' : 'var(--border)'}`,
-      }}>
-        <div style={{
-          width: 8, height: 8, borderRadius: '50%', flexShrink: 0,
-          background: connOk ? '#5dbd7a' : connFail ? '#e05050' : '#5a5650',
-          boxShadow: connOk ? '0 0 6px #5dbd7a' : connFail ? '0 0 6px #e05050' : 'none',
-        }}/>
-        <span style={{ fontSize: 13, color: connOk ? '#5dbd7a' : connFail ? '#e05050' : 'var(--text3)' }}>
-          {connected === null
-            ? th.checkingConn
-            : connOk
-            ? th.connected
-            : th.disconnected}
-        </span>
-        {connFail && (
-          <button onClick={() => navigate('/config')}
-            style={{ marginLeft: 'auto', padding: '4px 12px', fontSize: 11,
-              background: 'var(--bg3)', border: '1px solid var(--border)',
-              color: 'var(--text2)', borderRadius: 5, cursor: 'pointer' }}>
-            {th.configBtn}
-          </button>
-        )}
-      </div>
-
-      {/* ── Stat cards ── */}
-      <div style={{ display: 'flex', gap: 16, marginBottom: 36, flexWrap: 'wrap' }}>
-        <StatCard
-          icon="📐"
-          value={loading ? '…' : profileCount ?? 0}
-          label={th.profilesLabel}
-          sub={profileCount === 0 ? th.noProfilesSub : profileCount === 1 ? th.oneProfileSub : th.multiProfilesSub(profileCount)}
-          onClick={() => navigate('/profiles')}
-          accent={profileCount > 0}
-        />
-        <StatCard
-          icon="💾"
-          value={loading ? '…' : projects.length}
-          label={th.projectsLabel}
-          sub={projects.length === 0 ? th.noProjectsSub : th.lastProjectSub(projects[0]?.name)}
-          onClick={() => projects.length > 0 && loadProject(projects[0].id)}
-          accent={projects.length > 0}
-          disabled={projects.length === 0}
-        />
-        <StatCard
-          icon="🖼"
-          value="→"
-          label={th.albumsLabel}
-          sub={th.albumsSub}
-          onClick={() => navigate('/albums')}
-          accent
-        />
-      </div>
-
-      {/* ── Main CTA ── */}
-      <div style={{
-        background: 'linear-gradient(135deg, rgba(212,170,90,0.12) 0%, rgba(212,170,90,0.04) 100%)',
-        border: '1px solid rgba(212,170,90,0.3)',
-        borderRadius: 12, padding: '28px 32px', marginBottom: 36,
-        display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 24,
-        flexWrap: 'wrap',
-      }}>
-        <div>
-          <h2 style={{ fontSize: 18, fontWeight: 700, color: 'var(--text)', margin: 0, marginBottom: 6 }}>
-            {th.ctaTitle}
-          </h2>
-          <p style={{ fontSize: 13, color: 'var(--text3)', margin: 0 }}>
-            {th.ctaSubtitle}
-          </p>
-        </div>
-        <button
-          onClick={() => navigate('/albums')}
-          disabled={!connOk}
-          style={{
-            padding: '12px 28px', fontSize: 14, fontWeight: 600,
-            background: connOk ? 'var(--gold)' : 'var(--bg3)',
-            color: connOk ? '#0a0a0c' : 'var(--text3)',
-            border: 'none', borderRadius: 8,
-            cursor: connOk ? 'pointer' : 'not-allowed',
-            transition: 'opacity 0.15s', flexShrink: 0,
-          }}>
-          {th.ctaBtn}
-        </button>
-      </div>
-
-      {/* ── Recent projects ── */}
-      {projects.length > 0 && (
-        <div>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-            marginBottom: 12 }}>
-            <h3 style={{ fontSize: 13, fontFamily: "'JetBrains Mono', monospace",
-              color: 'var(--text3)', textTransform: 'uppercase', letterSpacing: '0.1em',
-              margin: 0, fontWeight: 400 }}>
-              {th.recentProjects}
-            </h3>
-          </div>
-          <div style={{ background: 'var(--bg2)', border: '1px solid var(--border)',
-            borderRadius: 10, overflow: 'hidden', padding: '6px 0' }}>
-            {projects.slice(0, 6).map(p => (
-              <ProjectRow
-                key={p.id} project={p}
-                onOpen={loadProject}
-                onDelete={deleteProject}
-                th={th}
-              />
-            ))}
-            {projects.length > 6 && (
-              <div style={{ padding: '8px 16px', fontSize: 11, color: 'var(--text3)',
-                textAlign: 'center', borderTop: '1px solid var(--border)', marginTop: 4 }}>
-                {th.moreProjects(projects.length - 6)}
-              </div>
-            )}
-          </div>
-        </div>
-      )}
-
-      {/* ── Empty state (no projects yet) ── */}
-      {!loading && projects.length === 0 && profileCount === 0 && (
-        <div style={{ marginTop: 8, padding: '32px 0', textAlign: 'center',
-          color: 'var(--text3)', fontSize: 13 }}>
-          <p style={{ marginBottom: 20, lineHeight: 1.6 }}>
-            {th.getStartedHint} <strong style={{color:'var(--text2)'}}>1</strong> {th.getStartedStep1} →{' '}
-            <strong style={{color:'var(--text2)'}}>2</strong> {th.getStartedStep2} →{' '}
-            <strong style={{color:'var(--text2)'}}>3</strong> {th.getStartedStep3}
-          </p>
-          <button onClick={() => navigate('/profiles')}
-            style={{ padding: '10px 24px', fontSize: 13, background: 'var(--bg3)',
-              border: '1px solid var(--border)', color: 'var(--text2)',
-              borderRadius: 7, cursor: 'pointer' }}>
-            {th.createProfileBtn}
-          </button>
-        </div>
-      )}
-
-      {/* ── Quick links ── */}
-      <div style={{ display: 'flex', gap: 8, marginTop: 40, flexWrap: 'wrap' }}>
-        {[
-          { label: `⚙ ${t.nav.config}`, path: '/config' },
-          { label: `📐 ${t.nav.profiles}`, path: '/profiles' },
-          { label: `🖼 ${t.nav.albums}`, path: '/albums' },
-        ].map(({ label, path }) => (
-          <button key={path} onClick={() => navigate(path)}
-            style={{ padding: '7px 14px', fontSize: 12,
-              background: 'var(--bg2)', border: '1px solid var(--border)',
-              color: 'var(--text3)', borderRadius: 6, cursor: 'pointer',
-              transition: 'color 0.1s, border-color 0.1s' }}
-            onMouseEnter={e => { e.target.style.color='var(--text)'; e.target.style.borderColor='var(--text3)' }}
-            onMouseLeave={e => { e.target.style.color='var(--text3)'; e.target.style.borderColor='var(--border)' }}>
-            {label}
-          </button>
-        ))}
-      </div>
-
-    </div>
-  )
+      <div className="book-art" aria-hidden="true"><div className="book-left"><span>FAMILY</span><i>Our stories,<br/>together.</i></div><div className="book-right"><div className="art-frame">A lifetime<br/>of moments</div><small>THE FAMILY COLLECTION</small></div></div>
+    </header>
+    {error && <div className="workspace-error" role="alert">{error} <button className="btn btn-sm" onClick={refresh}>Try again</button></div>}
+    <section aria-label="Album workflow" className="workflow-grid">{steps.map(step => <button key={step.number} className="workflow-card" onClick={() => navigate(step.path)}>
+      <span className="step-number">{step.done ? '✓' : step.number}</span><strong>{step.title}</strong><p>{step.text}</p><span className="step-link">{step.done ? 'Manage' : 'Open'} →</span>
+    </button>)}</section>
+    <section className="workspace-projects"><div className="section-heading"><div><p className="eyebrow">PICK UP WHERE YOU LEFT OFF</p><h2>My saved albums <span className="album-count">{projects.length}</span></h2></div>
+      <input className="form-input project-search" aria-label="Search saved albums" placeholder="Search your albums…" value={search} onChange={e => setSearch(e.target.value)}/></div>
+      {loading ? <div className="workspace-empty" role="status">Loading your albums…</div> : visible.length ? <div className="project-grid">{visible.map(p => <button className="project-tile" key={p.id} disabled={!!opening} onClick={() => openProject(p.id)}>
+        <div className="project-cover" aria-hidden="true"><span>{(p.name || 'Family album').slice(0,1).toUpperCase()}</span></div>
+        <div className="project-details"><h3>{p.name || 'Untitled album'}</h3><p>{p.page_count || 0} pages · {p.profile_name || 'Custom size'}</p><span className="step-link">{opening === p.id ? 'Opening…' : 'Open album →'}</span></div>
+      </button>)}</div> : <div className="workspace-empty"><h3>{search ? 'No matching albums' : 'Your family collection starts here'}</h3><p>{search ? 'Try another name or clear your search.' : 'After generating a layout, use Save in the editor to keep a named album here.'}</p><button className="btn" onClick={() => search ? setSearch('') : navigate(nextPath)}>{search ? 'Clear search' : 'Get started →'}</button></div>}
+    </section>
+    <footer className="workspace-note">For a wedding album, arrange sections in the order of your celebration. Review important family photographs and cropping before printing.</footer>
+  </div>
 }

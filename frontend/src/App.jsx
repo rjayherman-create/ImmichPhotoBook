@@ -71,11 +71,11 @@ function Shell() {
   }, [location.pathname])
 
   const NAV = [
-    { path: '/',         label: t.nav.home,       icon: '🏠' },
-    { path: '/config',   label: t.nav.config,     icon: '⚙️' },
-    { path: '/profiles', label: t.nav.profiles,   icon: '📐' },
-    { path: '/albums',   label: t.nav.albums,     icon: '🖼️' },
-    { path: '/preview',  label: t.nav.preview,    icon: '📖' },
+    { path: '/', label: 'My workspace', icon: '🏠' },
+    { path: '/config',   label: 'Photo sources',     icon: '⚙️' },
+    { path: '/profiles', label: 'Print sizes',   icon: '📐' },
+    { path: '/albums',   label: 'Create album',     icon: '🖼️' },
+    { path: '/preview',  label: 'Edit & export',    icon: '📖' },
     ...(devTools ? [{ path: '/deep-config', label: t.nav.deepConfig, icon: '🔧' }] : []),
   ]
 
@@ -120,7 +120,7 @@ function Shell() {
 
         <nav className="sidebar-nav" style={{ paddingTop: navCollapsed ? 16 : 16 }}>
           {NAV.map(item => (
-            <div key={item.path}
+            <button type="button" key={item.path} aria-current={isActive(item.path) ? 'page' : undefined}
               className={`nav-item${isActive(item.path) ? ' active' : ''}`}
               onClick={() => navigate(item.path)}
               title={item.label}
@@ -130,7 +130,7 @@ function Shell() {
               }}>
               <span className="icon">{item.icon}</span>
               {!navCollapsed && item.label}
-            </div>
+            </button>
           ))}
         </nav>
 
@@ -162,6 +162,10 @@ function Shell() {
       </aside>
       <main className="main-content">
         <SourceContext.Provider value={sourceType}>
+        {location.pathname !== '/' && <div className="workflow-bar" aria-label="Album steps">
+          {[['/config', '1. Photos'], ['/profiles', '2. Print size'], ['/albums', '3. Create'], ['/preview', '4. Edit & export']].map(([path, label]) => <button key={path} className={isActive(path) ? 'current' : ''} aria-current={isActive(path) ? 'step' : undefined} onClick={() => navigate(path)}>{label}</button>)}
+          <button onClick={() => navigate('/')}>My albums</button>
+        </div>}
         {demoMode && !demoDismissed && (
           <div style={{
             background: 'rgba(212,170,90,0.12)', borderBottom: '1px solid rgba(212,170,90,0.35)',
