@@ -5,12 +5,16 @@ Selection is made at call time based on config.json source_type field.
 """
 
 import json
+import os
 from pathlib import Path
 
 _CONFIG_PATH = Path("/data/config.json")
 
 
 def _get_source():
+    if os.getenv("S3_BUCKET"):
+        import bucket_source
+        return bucket_source
     try:
         if _CONFIG_PATH.exists():
             cfg = json.loads(_CONFIG_PATH.read_text())

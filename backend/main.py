@@ -184,6 +184,8 @@ def _load_smart_config() -> dict:
 apply_config(_load_smart_config())
 
 app = FastAPI(title="PhotoBook Creator")
+from bucket_source import router as import_router
+app.include_router(import_router)
 
 app.add_middleware(
     CORSMiddleware,
@@ -284,7 +286,7 @@ async def test_config():
     ok = await ic.test_connection()
     cfg = json.loads(CONFIG_PATH.read_text()) if CONFIG_PATH.exists() else {}
     return {"connected": ok, "demo": _DEMO_MODE, "dev_tools": _DEV_TOOLS,
-            "source_type": cfg.get("source_type", "immich")}
+            "source_type": "bucket" if os.getenv("S3_BUCKET") else cfg.get("source_type", "immich")}
 
 CUSTOM_SIZES_PATH = DATA_DIR / "custom_sizes.json"
 

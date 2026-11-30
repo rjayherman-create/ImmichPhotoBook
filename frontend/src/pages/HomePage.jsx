@@ -39,9 +39,9 @@ export default function HomePage() {
     finally { setOpening(null) }
   }
   const ready = status?.connected && profiles.length > 0
-  const nextPath = !status?.connected ? '/config' : !profiles.length ? '/profiles' : '/albums'
+  const nextPath = !status?.connected ? '/import' : !profiles.length ? '/profiles' : '/albums'
   const steps = [
-    { number: '01', title: 'Connect your photos', text: 'Choose an Immich library or a folder on the server.', path: '/config', done: status?.connected },
+    { number: '01', title: 'Add your photos', text: 'Choose a folder on your computer. Save originals to your photo bucket.', path: '/import', done: status?.connected },
     { number: '02', title: 'Choose your print size', text: 'Set page dimensions, margins and layouts for your printer.', path: '/profiles', done: profiles.length > 0 },
     { number: '03', title: 'Build your album', text: 'Select photos and generate an editable page arrangement.', path: '/albums', done: projects.length > 0 },
     { number: '04', title: 'Review & export', text: 'Adjust spreads, save your project and download a print PDF.', path: '/preview', done: false },

@@ -17,6 +17,7 @@ function isNewer(current, latest) {
   }
   return false
 }
+import ImportPage from './pages/ImportPage'
 import ConfigPage from './pages/ConfigPage'
 import HomePage from './pages/HomePage'
 import ProfilesPage from './pages/ProfilesPage'
@@ -72,7 +73,7 @@ function Shell() {
 
   const NAV = [
     { path: '/', label: 'My workspace', icon: '🏠' },
-    { path: '/config',   label: 'Photo sources',     icon: '⚙️' },
+    { path: '/import',   label: 'Add photos',     icon: '⚙️' },
     { path: '/profiles', label: 'Print sizes',   icon: '📐' },
     { path: '/albums',   label: 'Create album',     icon: '🖼️' },
     { path: '/preview',  label: 'Edit & export',    icon: '📖' },
@@ -163,7 +164,7 @@ function Shell() {
       <main className="main-content">
         <SourceContext.Provider value={sourceType}>
         {location.pathname !== '/' && <div className="workflow-bar" aria-label="Album steps">
-          {[['/config', '1. Photos'], ['/profiles', '2. Print size'], ['/albums', '3. Create'], ['/preview', '4. Edit & export']].map(([path, label]) => <button key={path} className={isActive(path) ? 'current' : ''} aria-current={isActive(path) ? 'step' : undefined} onClick={() => navigate(path)}>{label}</button>)}
+          {[['/import', '1. Photos'], ['/profiles', '2. Print size'], ['/albums', '3. Create'], ['/preview', '4. Edit & export']].map(([path, label]) => <button key={path} className={isActive(path) ? 'current' : ''} aria-current={isActive(path) ? 'step' : undefined} onClick={() => navigate(path)}>{label}</button>)}
           <button onClick={() => navigate('/')}>My albums</button>
         </div>}
         {demoMode && !demoDismissed && (
@@ -187,6 +188,7 @@ function Shell() {
         )}
         <Routes>
           <Route path="/"         element={<HomePage />} />
+          <Route path="/import" element={<ImportPage />} />
           <Route path="/config"   element={<ConfigPage />} />
           <Route path="/profiles" element={<ProfilesPage />} />
           <Route path="/profiles/:pid" element={<ProfilesPage />} />
